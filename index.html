@@ -1,0 +1,2738 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="nocturne">
+  <title>Mpote Ngwenya’s Universe — Interactive Planetary Curriculum Vitae</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series & planetary cartography tokens */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+      --ocean-deep: #091326;
+      --ocean-shallow: #122544;
+      --land-base: #1c2f4f;
+      --land-lit: #26406b;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --planet-shadow: radial-gradient(circle at 50% 50%, rgba(124, 196, 232, 0.08), transparent 68%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --backdrop-glass: color-mix(in srgb, var(--surface-container-low) 84%, transparent);
+
+      /* Shared tokens */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: var(--primary);
+
+      /* Type scale: Dashboard / Data Explorer */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) var(--space-lg);
+      gap: var(--space-md);
+      background-image: var(--brass-glow);
+    }
+
+    /* Masthead */
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+
+    .masthead-identity {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+    }
+
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .masthead-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .continent-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .nav-pill:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .nav-pill[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      flex-shrink: 0;
+    }
+
+    /* Main split workspace */
+    .observatory-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.95fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .observatory-grid > * {
+      min-width: 0;
+    }
+
+    /* 3D Globe Stage */
+    .globe-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--panel-highlight);
+      overflow: hidden;
+      min-height: 620px;
+    }
+
+    .globe-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline);
+      z-index: 4;
+    }
+
+    .toolbar-status {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .coord-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .altitude-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    .icon-btn[aria-pressed="true"] {
+      background: var(--brass-tint);
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .globe-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 500px;
+      background-color: var(--background);
+      background-image: var(--planet-shadow);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    .globe-viewport:active {
+      cursor: grabbing;
+    }
+
+    #globe-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .markers-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 3;
+    }
+
+    .arc-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .globe-pin {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--backdrop-glass);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      box-shadow: var(--panel-highlight);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+      backdrop-filter: blur(6px);
+    }
+
+    .globe-pin:hover {
+      background: var(--surface-container-high);
+      box-shadow: 0 0 0 1px var(--tertiary);
+    }
+
+    .globe-pin.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .globe-pin .pin-beacon {
+      width: 9px;
+      height: 9px;
+      border-radius: var(--rounded-full);
+      flex-shrink: 0;
+    }
+
+    .globe-pin .pin-sub {
+      color: var(--on-surface-variant);
+      font-size: 0.6875rem;
+    }
+
+    .globe-pin.is-active .pin-sub {
+      color: var(--primary);
+    }
+
+    .globe-hud-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-top: var(--hairline);
+      z-index: 4;
+    }
+
+    .hover-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+
+    .hover-readout span {
+      color: var(--primary);
+    }
+
+    .control-hint {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Right Observatory Dossier Panel */
+    .dossier-panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--panel-highlight);
+      padding: var(--space-lg);
+      gap: var(--space-md);
+      max-height: 760px;
+      overflow-y: auto;
+    }
+
+    .search-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-md);
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-size: var(--body-size);
+    }
+
+    .search-input::placeholder {
+      color: var(--on-surface-variant);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: var(--space-xs);
+      min-width: 36px;
+      min-height: 36px;
+      background: transparent;
+      color: var(--on-surface-variant);
+      border: none;
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-search-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+
+    /* Overview KPIs & Continent Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .kpi-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: 1.75rem;
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+
+    .section-heading {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+
+    .subhead {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    .prose-lead {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      line-height: 1.6;
+    }
+
+    .atlas-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .atlas-card {
+      display: grid;
+      grid-template-columns: 12px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-md);
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-md);
+      text-align: left;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--panel-highlight);
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  transform var(--dur-short) var(--ease-out);
+    }
+
+    .atlas-card:hover {
+      background: var(--surface-container-high);
+      box-shadow: 0 0 0 1px var(--outline);
+      transform: translateY(-1px);
+    }
+
+    .atlas-swatch {
+      width: 12px;
+      height: 36px;
+      border-radius: var(--rounded);
+    }
+
+    .atlas-title {
+      font-family: var(--font-headline);
+      font-size: 1.1875rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    .atlas-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .atlas-cta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+
+    /* Zoomed Continent & Node Dossier View */
+    .dossier-breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: transparent;
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+    }
+
+    .node-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .node-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .node-chip:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .node-chip[aria-selected="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .node-detail-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      box-shadow: var(--panel-highlight);
+    }
+
+    .node-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .tenure-badge {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+
+    .mint-badge {
+      background: var(--mint-tint);
+      color: var(--data-3);
+      border: 1px solid color-mix(in srgb, var(--data-3) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+
+    .node-org {
+      margin: 0;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+
+    .detail-bullets {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      color: var(--on-surface);
+    }
+
+    .detail-bullets li {
+      line-height: 1.55;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .skill-tag {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .inline-toast {
+      min-height: 1.25rem;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--positive);
+    }
+
+    .tour-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+
+    .search-results {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .search-empty {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+    }
+
+    .source-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      margin-top: auto;
+    }
+
+    /* Color classes for swatches & beacons */
+    .c-experience { background-color: var(--data-1); }
+    .c-education { background-color: var(--data-2); }
+    .c-competencies { background-color: var(--data-3); }
+    .c-certifications { background-color: var(--data-4); }
+    .c-profile { background-color: var(--tertiary); }
+
+    @media (max-width: 980px) {
+      .observatory-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .globe-panel {
+        min-height: 480px;
+      }
+
+      .globe-viewport {
+        min-height: 400px;
+      }
+
+      .dossier-panel {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm);
+      }
+
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .globe-panel {
+        min-height: 420px;
+      }
+
+      .globe-viewport {
+        min-height: 340px;
+      }
+
+      .dossier-panel {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="masthead">
+      <div class="masthead-identity">
+        <h1 class="title">Mpote Ngwenya’s <em>Universe</em></h1>
+        <p class="deck-brass">Customer Service · Sales · Administration &amp; Operations · Protea Glen, Soweto</p>
+      </div>
+      <nav class="masthead-controls" aria-label="Planetary continent navigation">
+        <div class="continent-nav" id="continent-nav">
+          <button type="button" class="nav-pill" data-continent="orbit" aria-pressed="true" onclick="returnToOrbit()">
+            Orbit
+          </button>
+          <button type="button" class="nav-pill" data-continent="experience" aria-pressed="false" onclick="focusContinent('experience')">
+            <span class="pill-dot c-experience" aria-hidden="true"></span>Experience
+          </button>
+          <button type="button" class="nav-pill" data-continent="education" aria-pressed="false" onclick="focusContinent('education')">
+            <span class="pill-dot c-education" aria-hidden="true"></span>Education
+          </button>
+          <button type="button" class="nav-pill" data-continent="competencies" aria-pressed="false" onclick="focusContinent('competencies')">
+            <span class="pill-dot c-competencies" aria-hidden="true"></span>Competencies
+          </button>
+          <button type="button" class="nav-pill" data-continent="certifications" aria-pressed="false" onclick="focusContinent('certifications')">
+            <span class="pill-dot c-certifications" aria-hidden="true"></span>Certifications
+          </button>
+          <button type="button" class="nav-pill" data-continent="profile" aria-pressed="false" onclick="focusContinent('profile')">
+            <span class="pill-dot c-profile" aria-hidden="true"></span>Profile
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="observatory-grid">
+      <section class="globe-panel" aria-label="Interactive 3D Planetary Explorer">
+        <div class="globe-toolbar">
+          <div class="toolbar-status">
+            <span class="coord-badge" id="coord-readout">26.27° S · 27.85° E</span>
+            <span class="altitude-readout" id="altitude-readout">ALT 12,400 KM · ORBIT</span>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="icon-btn" id="btn-autorotate" aria-pressed="true" onclick="toggleAutoRotate()" title="Toggle orbital rotation">
+              <i data-lucide="orbit" aria-hidden="true"></i>
+              <span>Auto-Orbit</span>
+            </button>
+            <button type="button" class="icon-btn" id="btn-parallax" aria-pressed="true" onclick="toggleParallax()" title="Toggle 3D cursor parallax">
+              <i data-lucide="sparkles" aria-hidden="true"></i>
+              <span>Parallax</span>
+            </button>
+            <button type="button" class="icon-btn" onclick="adjustZoom(-0.45)" aria-label="Zoom in">
+              <i data-lucide="zoom-in" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="icon-btn" onclick="adjustZoom(0.45)" aria-label="Zoom out">
+              <i data-lucide="zoom-out" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="icon-btn" onclick="returnToOrbit()" title="Reset to global orbit">
+              <i data-lucide="globe" aria-hidden="true"></i>
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="globe-viewport" id="globe-viewport">
+          <canvas id="globe-canvas" aria-label="3D Earth simulation showing continents mapped to Mpote Ngwenya's CV categories"></canvas>
+          <svg class="arc-overlay" id="arc-overlay" aria-hidden="true"></svg>
+          <div class="markers-layer" id="markers-layer"></div>
+        </div>
+
+        <div class="globe-hud-footer">
+          <div class="hover-readout" id="hover-readout">
+            Targeting: <span>Global Orbit — Select a continent to explore</span>
+          </div>
+          <div class="control-hint">Drag to rotate · Move cursor for 3D parallax · Click continent to zoom</div>
+        </div>
+      </section>
+
+      <aside class="dossier-panel" aria-label="Curriculum Vitae Dossier Inspector">
+        <div class="search-box">
+          <label for="cv-search" class="field-label">Search Universe Index</label>
+          <div class="search-input-wrap">
+            <input
+              type="search"
+              id="cv-search"
+              class="search-input"
+              placeholder="Filter roles, IntelliBPO, NQF, Telematics, CRM…"
+              oninput="handleSearch(this.value)"
+            >
+            <button type="button" class="clear-search-btn" id="clear-search-btn" aria-label="Clear search" onclick="clearSearch()" hidden>
+              <i data-lucide="x" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="dossier-content"></div>
+
+        <p class="source-note">
+          Grounded in Mpote Ngwenya’s Curriculum Vitae records (2013–2025) and South African CV, SAQA NQF, DPSA Z83, and POPIA standards.
+        </p>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. GROUNDED CV UNIVERSE DATASET (ENGLISH - UNITED KINGDOM)
+       ===================================================================== */
+    const CONTINENTS = [
+      {
+        id: `experience`,
+        geoName: `Africa`,
+        cvTitle: `Work Experience`,
+        subtitle: `BPO Leadership, Retail, Telematics, Order Tracking & Financial Sales`,
+        colorToken: `--data-1`,
+        swatchClass: `c-experience`,
+        centerLat: -16,
+        centerLon: 22,
+        zoomDist: 2.35,
+        overview: `Six progressive roles spanning 2013–2025 across international call-centre operations (Vodafone UK & ShopDirect/Very), confidential NAVEX workplace-violation reporting leadership at IntelliBPO, De Beers Mines order tracking, vehicle-tracking sales and installation, face-to-face Edgars fragrance consultations, and Old Mutual financial-product sales.`,
+        nodes: [
+          {
+            id: `exp-intellibpo`,
+            shortLabel: `IntelliBPO`,
+            title: `Team Leader — NAVEX Campaign`,
+            organisation: `IntelliBPO`,
+            period: `2024–2025`,
+            sector: `BPO Leadership & Compliance`,
+            lat: -26,
+            lon: 28,
+            regionLabel: `Johannesburg Sector · 26.20° S, 28.04° E`,
+            bullets: [
+              `Led a communication team in a busy office environment, supporting service levels and coaching agents to maintain consistent operational standards and work practices.`,
+              `Handled confidential and sensitive workplace-violation reports with discretion and professionalism.`,
+              `Reviewed reports for accuracy and clarity prior to submission, upholding documentation and quality assurance standards.`,
+              `Assisted callers with enquiries, escalated matters appropriately in line with company procedures, and maintained operational records and performance reports.`
+            ],
+            tags: [`Team Leadership`, `Coaching`, `Confidentiality`, `Quality Assurance`, `Escalations`]
+          },
+          {
+            id: `exp-edgars`,
+            shortLabel: `Edgars / Afrika Tikkun`,
+            title: `Retail Assistant & Fragrance Specialist`,
+            organisation: `Edgars, Maponya Mall (Afrika Tikkun Services)`,
+            period: `2023–2024`,
+            sector: `Retail & Customer Experience`,
+            lat: -29.5,
+            lon: 20,
+            regionLabel: `Soweto Retail Node · 26.26° S, 27.90° E`,
+            bullets: [
+              `Delivered face-to-face customer service and personalised fragrance and product consultations, explaining options clearly to support purchasing decisions.`,
+              `Supported sales targets, visual merchandising, and product presentation whilst maintaining an orderly, well-organised retail area.`,
+              `Responded promptly to customer concerns and supported effective complaint resolution.`
+            ],
+            tags: [`Personalised Service`, `Merchandising`, `Consultative Sales`, `Complaint Resolution`]
+          },
+          {
+            id: `exp-telematics`,
+            shortLabel: `Telematics`,
+            title: `Direct Sales Agent & Equipment Installer`,
+            organisation: `Telematics`,
+            period: `2022–2023`,
+            sector: `Technical Operations & Direct Sales`,
+            lat: -17,
+            lon: 32,
+            regionLabel: `Field Operations Corridor · 17.0° S, 32.0° E`,
+            bullets: [
+              `Promoted and sold vehicle-tracking equipment to prospective and existing customers, explaining technical features and benefits and guiding clients through the sales process.`,
+              `Installed vehicle-tracking equipment directly as part of the service provided, ensuring reliable end-to-end delivery.`,
+              `Coordinated with customers on equipment selection and installation arrangements whilst maintaining professional communication throughout.`
+            ],
+            tags: [`Vehicle-Tracking Sales`, `Hardware Installation`, `Technical Coordination`, `Client Communication`]
+          },
+          {
+            id: `exp-debeers`,
+            shortLabel: `De Beers Mines`,
+            title: `Order Tracker`,
+            organisation: `De Beers Mines`,
+            period: `3-Month Contract`,
+            sector: `Supply & Order Administration`,
+            lat: -20,
+            lon: 23,
+            regionLabel: `Mining Logistics Node · 20.0° S, 23.0° E`,
+            bullets: [
+              `Tracked order progress and status end-to-end, following up consistently on outstanding items and updating accurate tracking records.`,
+              `Monitored fulfilment progress, identified items requiring intervention, communicated status updates to relevant colleagues and stakeholders, and flagged delays needing attention.`
+            ],
+            tags: [`Order Tracking`, `Stakeholder Updates`, `Data Accuracy`, `Delay Escalation`]
+          },
+          {
+            id: `exp-webhelp`,
+            shortLabel: `Webhelp S.A.`,
+            title: `Customer Service Advisor`,
+            organisation: `Webhelp S.A. — Vodafone UK & ShopDirect/Very`,
+            period: `2015–2019`,
+            sector: `International Call-Centre Operations`,
+            lat: -4,
+            lon: 15,
+            regionLabel: `International BPO Relay · 4.0° S, 15.0° E`,
+            bullets: [
+              `Supported Vodafone UK customers with mobile-contract enquiries, upgrades, billing concerns, account enquiries, billing disputes, receivables, and payment plans.`,
+              `Managed high-volume interactions across international campaigns, including ShopDirect/Very online shopping credit accounts, explaining account and payment details clearly.`,
+              `Resolved customer problems, recorded client information accurately, coordinated escalations with specialist teams, and worked to performance targets whilst prioritising customer needs.`
+            ],
+            tags: [`Vodafone UK`, `ShopDirect / Very`, `Billing & Receivables`, `CRM`, `High-Volume BPO`]
+          },
+          {
+            id: `exp-oldmutual`,
+            shortLabel: `Direct Channel / Old Mutual`,
+            title: `Sales Agent — Old Mutual Products`,
+            organisation: `Direct Channel Holdings`,
+            period: `2013–2014`,
+            sector: `Financial-Product Sales`,
+            lat: -32,
+            lon: 26,
+            regionLabel: `Eastern / Southern Anchor · 32.0° S, 26.0° E`,
+            bullets: [
+              `Promoted and sold Old Mutual financial products to prospective customers, explaining product features and helping clients evaluate suitable options.`,
+              `Answered questions, engaged prospective customers, followed up on sales leads, and built lasting customer relationships through professional service.`
+            ],
+            tags: [`Old Mutual Products`, `Lead Follow-Up`, `Financial Sales`, `Rapport-Building`]
+          }
+        ]
+      },
+      {
+        id: `education`,
+        geoName: `South America`,
+        cvTitle: `Education & SAQA NQF Qualifications`,
+        subtitle: `Academic Foundations & South African NQF Alignment`,
+        colorToken: `--data-2`,
+        swatchClass: `c-education`,
+        centerLat: -19,
+        centerLon: -60,
+        zoomDist: 2.35,
+        overview: `Formal secondary and tertiary academic history, presented transparently alongside South African Qualifications Authority (SAQA) National Qualifications Framework (NQF) conventions for both private-sector ATS screening and public-sector DPSA Z83 applications.`,
+        nodes: [
+          {
+            id: `edu-uj`,
+            shortLabel: `Univ. of Johannesburg`,
+            title: `Bachelor of Arts, Humanities (Incomplete)`,
+            organisation: `University of Johannesburg`,
+            period: `2010–2012`,
+            sector: `Tertiary Study`,
+            lat: -10,
+            lon: -63,
+            regionLabel: `Academic Meridian · 10.0° S, 63.0° W`,
+            bullets: [
+              `Completed foundational tertiary study within the Faculty of Humanities at the University of Johannesburg (2010–2012).`,
+              `Developed structured written communication, analytical reasoning, and critical reading capabilities that underpin report review and international BPO communication.`,
+              `Recorded transparently as incomplete in strict alignment with South African CV verification and DPSA Z83 accuracy requirements.`
+            ],
+            tags: [`University of Johannesburg`, `Humanities`, `Analytical Communication`, `Verified Disclosure`]
+          },
+          {
+            id: `edu-tetelo`,
+            shortLabel: `Tetelo Secondary`,
+            title: `National Senior Certificate (Matric)`,
+            organisation: `Tetelo Secondary School`,
+            period: `2004–2009`,
+            sector: `SAQA NQF Level 4`,
+            lat: -21,
+            lon: -52,
+            regionLabel: `Foundation Ridge · 21.0° S, 52.0° W`,
+            bullets: [
+              `Awarded the National Senior Certificate (Grade 12 / Matric) at Tetelo Secondary School (2004–2009).`,
+              `Recognised under the South African Qualifications Authority (SAQA) National Qualifications Framework at NQF Level 4.`,
+              `Forms the baseline statutory credential for corporate, BPO, and South African public-service recruitment.`
+            ],
+            tags: [`Matric / NSC`, `SAQA NQF Level 4`, `Tetelo Secondary`, `2004–2009`]
+          },
+          {
+            id: `edu-nqf`,
+            shortLabel: `SAQA NQF Alignment`,
+            title: `SAQA NQF & Public-Service Qualification Mapping`,
+            organisation: `South African Recruitment Standards`,
+            period: `2026 Standard`,
+            sector: `Regulatory Context`,
+            lat: -34,
+            lon: -66,
+            regionLabel: `Southern Basin · 34.0° S, 66.0° W`,
+            bullets: [
+              `South African employers and DPSA vacancy circulars benchmark every qualification against its SAQA NQF level (NQF Level 4 for Matric / NSC).`,
+              `Under current Z83 rules (effective since 1 January 2021), certified copies of Matric and certificates are submitted only when shortlisted—not older than six months and free to certify at SAPS or post offices.`,
+              `Qualifications listed on the CV match the Z83 form word-for-word to prevent screening discrepancies.`
+            ],
+            tags: [`SAQA NQF`, `Z83 Compliance`, `Word-for-Word Match`, `British English`]
+          }
+        ]
+      },
+      {
+        id: `competencies`,
+        geoName: `Eurasia`,
+        cvTitle: `Core Competencies`,
+        subtitle: `22 Operational, Commercial, Administrative & Leadership Capabilities`,
+        colorToken: `--data-3`,
+        swatchClass: `c-competencies`,
+        centerLat: 46,
+        centerLon: 54,
+        zoomDist: 2.55,
+        overview: `A comprehensive operational toolkit forged across international UK BPO campaigns, workplace ethics reporting, field telematics installations, mining logistics, and face-to-face retail—organised into four functional pillars.`,
+        nodes: [
+          {
+            id: `comp-bpo`,
+            shortLabel: `BPO & Query Resolution`,
+            title: `Customer Service & Call-Centre Operations`,
+            organisation: `International & Local Service Delivery`,
+            period: `Pillar 01`,
+            sector: `Service Excellence`,
+            lat: 52,
+            lon: 2,
+            regionLabel: `UK & Atlantic Relay · 52.0° N, 2.0° E`,
+            bullets: [
+              `Customer Service & International Call-Centre Operations (Vodafone UK & ShopDirect/Very campaigns).`,
+              `Customer Query & Complaint Resolution across voice, account, and retail touchpoints.`,
+              `Billing, Payment & Receivables Queries, including payment plans, credit accounts, and dispute handling.`,
+              `Customer Relationship Management (CRM) with accurate interaction logging and escalation coordination.`
+            ],
+            tags: [`Call-Centre Operations`, `Query Resolution`, `Billing & Receivables`, `CRM`, `Complaint Handling`]
+          },
+          {
+            id: `comp-sales`,
+            shortLabel: `Sales & Installations`,
+            title: `Sales, Product Promotion & Technical Installation`,
+            organisation: `Commercial & Field Execution`,
+            period: `Pillar 02`,
+            sector: `Revenue & Field Ops`,
+            lat: 47,
+            lon: 28,
+            regionLabel: `Central Commercial Corridor · 47.0° N, 28.0° E`,
+            bullets: [
+              `Sales & Product Promotion across financial products (Old Mutual), telematics hardware, and luxury retail fragrance.`,
+              `Vehicle-Tracking Equipment Sales & hands-on Vehicle-Tracking Equipment Installation.`,
+              `Retail & Merchandising standards, stock presentation, and personalised buyer consultations.`
+            ],
+            tags: [`Product Promotion`, `Old Mutual Sales`, `Telematics Installation`, `Retail & Merchandising`]
+          },
+          {
+            id: `comp-admin`,
+            shortLabel: `Operations & QA`,
+            title: `Administration, Order Tracking & Governance`,
+            organisation: `Records, Compliance & Reporting`,
+            period: `Pillar 03`,
+            sector: `Operational Rigour`,
+            lat: 51,
+            lon: 68,
+            regionLabel: `Continental Operations Hub · 51.0° N, 68.0° E`,
+            bullets: [
+              `Order Tracking & Follow-up with proactive delay flagging and stakeholder communication.`,
+              `Administrative Support, Record-Keeping & Data Accuracy across high-volume operational queues.`,
+              `Quality Assurance & Compliance—reviewing sensitive reports for clarity and procedural adherence.`,
+              `Confidential Information Handling for workplace-violation disclosures.`
+            ],
+            tags: [`Order Tracking`, `Record-Keeping`, `Quality Assurance`, `Confidentiality`, `Attention to Detail`]
+          },
+          {
+            id: `comp-lead`,
+            shortLabel: `Leadership & Tools`,
+            title: `Team Leadership, Coaching & Workplace Effectiveness`,
+            organisation: `People & Productivity Stack`,
+            period: `Pillar 04`,
+            sector: `Leadership & Digital`,
+            lat: 37,
+            lon: 108,
+            regionLabel: `Eastern Command Node · 37.0° N, 108.0° E`,
+            bullets: [
+              `Team Leadership & Coaching—guiding communication agents to hit service levels and consistent standards.`,
+              `Microsoft Word & Excel proficiency alongside AI Essentials fluency (ALX, March 2025).`,
+              `Problem Solving, Communication & Rapport-Building, Time Management, and composure when Working Under Pressure.`
+            ],
+            tags: [`Team Leadership`, `Coaching`, `Microsoft Word & Excel`, `Problem Solving`, `Time Management`]
+          }
+        ]
+      },
+      {
+        id: `certifications`,
+        geoName: `Oceania`,
+        cvTitle: `Certifications`,
+        subtitle: `Verified Continuous Learning in AI, Customer Service & Retail`,
+        colorToken: `--data-4`,
+        swatchClass: `c-certifications`,
+        centerLat: -24,
+        centerLon: 135,
+        zoomDist: 2.25,
+        overview: `Industry-aligned certifications bridging modern artificial intelligence productivity with foundational customer service excellence and structured retail merchandising.`,
+        nodes: [
+          {
+            id: `cert-alx`,
+            shortLabel: `ALX AI Essentials`,
+            title: `ALX Certificate in AI Essentials`,
+            organisation: `ALX`,
+            period: `March 2025`,
+            sector: `Digital & AI Readiness`,
+            lat: -24,
+            lon: 121,
+            regionLabel: `Western Frontier · 24.0° S, 121.0° E`,
+            bullets: [
+              `Completed the ALX Certificate in AI Essentials in March 2025.`,
+              `Demonstrates up-to-date practical fluency with artificial intelligence workflows, productivity enhancement, and modern digital operations.`,
+              `Complements operational reporting, QA review, and administrative accuracy in contemporary BPO and corporate environments.`
+            ],
+            tags: [`ALX`, `AI Essentials`, `March 2025`, `Digital Productivity`]
+          },
+          {
+            id: `cert-cs`,
+            shortLabel: `Customer Service`,
+            title: `Certificate in Customer Service`,
+            organisation: `Accredited Service Training`,
+            period: `Verified Credential`,
+            sector: `Service Foundations`,
+            lat: -22,
+            lon: 143,
+            regionLabel: `Northern Reef · 22.0° S, 143.0° E`,
+            bullets: [
+              `Formal certification in structured customer service delivery, active listening, and professional communication.`,
+              `Reinforces 4+ years of international call-centre experience across Vodafone UK and ShopDirect/Very credit operations.`
+            ],
+            tags: [`Customer Service`, `Communication`, `Service Standards`]
+          },
+          {
+            id: `cert-retail`,
+            shortLabel: `Retail & Merchandising`,
+            title: `Retail & Merchandising Certificate`,
+            organisation: `Afrika Tikkun Services`,
+            period: `2023–2024`,
+            sector: `Commercial & Retail`,
+            lat: -33,
+            lon: 148,
+            regionLabel: `Southern Coast · 33.0° S, 148.0° E`,
+            bullets: [
+              `Awarded by Afrika Tikkun Services alongside practical placement at Edgars, Maponya Mall (2023–2024).`,
+              `Covers retail display standards, stock presentation, customer consultation, and front-of-house complaint resolution.`
+            ],
+            tags: [`Afrika Tikkun Services`, `Retail`, `Merchandising`, `2023–2024`]
+          }
+        ]
+      },
+      {
+        id: `profile`,
+        geoName: `North America`,
+        cvTitle: `Personal Profile & Contact`,
+        subtitle: `Identity, Direct Channels, Languages & SA Application Readiness`,
+        colorToken: `--tertiary`,
+        swatchClass: `c-profile`,
+        centerLat: 42,
+        centerLon: -98,
+        zoomDist: 2.4,
+        overview: `Central dossier for Mpote Ngwenya—customer service, sales, and administration professional based in Protea Glen, Soweto—including verified contact channels, language fluency, referee policy, and South African POPIA / Z83 compliance alignment.`,
+        nodes: [
+          {
+            id: `prof-summary`,
+            shortLabel: `Executive Summary`,
+            title: `Professional Summary & Positioning`,
+            organisation: `Mpote Ngwenya`,
+            period: `Active Profile`,
+            sector: `Career Identity`,
+            lat: 48,
+            lon: -106,
+            regionLabel: `Northern Crest · 48.0° N, 106.0° W`,
+            bullets: [
+              `Customer service, sales, and administration professional with experience across international call-centre campaigns, retail, financial-product sales, vehicle-tracking sales and installations, order tracking, and team leadership.`,
+              `Skilled in resolving customer and billing queries, supporting sales, maintaining accurate records, handling confidential information, and coordinating work in busy, target-driven environments.`,
+              `Reliable, organised, and committed to clear communication and professional service.`
+            ],
+            tags: [`Customer Service`, `Sales`, `Administration & Operations`, `Team Leadership`]
+          },
+          {
+            id: `prof-contact`,
+            shortLabel: `Direct Contact`,
+            title: `Location & Verified Contact Channels`,
+            organisation: `Protea Glen, Soweto, 1819`,
+            period: `South Africa`,
+            sector: `Direct Outreach`,
+            lat: 38,
+            lon: -82,
+            regionLabel: `Eastern Gateway · 38.0° N, 82.0° W`,
+            isContactNode: true,
+            bullets: [
+              `Residential Area: Protea Glen, Soweto, 1819, Gauteng, South Africa.`,
+              `Telephone: 067 710 2059.`,
+              `Email: lsnowknife@gmail.com.`,
+              `LinkedIn Profile: www.linkedin.com/in/mpote-ngwenya.`
+            ],
+            tags: [`Soweto 1819`, `067 710 2059`, `lsnowknife@gmail.com`, `LinkedIn`]
+          },
+          {
+            id: `prof-lang`,
+            shortLabel: `Languages & Referees`,
+            title: `Languages & Reference Availability`,
+            organisation: `Verification & Communication`,
+            period: `Verified`,
+            sector: `Credentials`,
+            lat: 36,
+            lon: -116,
+            regionLabel: `Pacific Ridge · 36.0° N, 116.0° W`,
+            bullets: [
+              `Language Proficiency: English (Fluent)—proven across UK international voice and written escalation campaigns.`,
+              `References: Available upon request (aligned with South African private-sector privacy norms; full referee contact details supplied at shortlisting or on the Z83 Part G section).`
+            ],
+            tags: [`English (Fluent)`, `References on Request`, `International Voice Ready`]
+          },
+          {
+            id: `prof-popia`,
+            shortLabel: `SA POPIA & Z83`,
+            title: `South African POPIA, ATS & Z83 Readiness`,
+            organisation: `Compliance & Best Practice`,
+            period: `2026 Guidelines`,
+            sector: `Governance`,
+            lat: 27,
+            lon: -97,
+            regionLabel: `Gulf Meridian · 27.0° N, 97.0° W`,
+            bullets: [
+              `POPIA Privacy Compliance: Full 13-digit SA ID number, marital status, and CV photograph are intentionally omitted from the public CV to protect personal data under the Protection of Personal Information Act.`,
+              `ATS & Public-Sector Ready: Structured in clean reverse-chronological order using British English, ready to pair with a signed post-2021 Z83 application form and matched reference numbers.`,
+              `Public Service Core Values: Demonstrates client orientation, confidentiality, data integrity, and operational accountability aligned with Batho Pele principles.`
+            ],
+            tags: [`POPIA Compliant`, `ATS Optimised`, `Z83 Ready`, `Batho Pele Alignment`]
+          }
+        ]
+      }
+    ];
+
+    /* Geographic polygons [lon, lat] for Earth continents */
+    const EARTH_LANDMASSES = [
+      {
+        continentId: `experience`,
+        polygons: [
+          [
+            [-17,15], [-16,21], [-13,28], [-6,36], [10,37], [11,33], [20,32], [32,31],
+            [35,26], [43,12], [51,12], [49,4], [41,-2], [40,-11], [35,-20], [33,-26],
+            [28,-33], [18,-35], [15,-26], [12,-16], [12,-6], [9,4], [2,6], [-8,4], [-15,11]
+          ],
+          [
+            [44,-25], [47,-25], [50,-15], [49,-12], [44,-18]
+          ]
+        ]
+      },
+      {
+        continentId: `education`,
+        polygons: [
+          [
+            [-78,9], [-72,12], [-62,10], [-50,1], [-35,-6], [-38,-14], [-41,-22], [-52,-33],
+            [-62,-41], [-68,-54], [-74,-52], [-73,-40], [-71,-28], [-71,-18], [-81,-5], [-80,2]
+          ]
+        ]
+      },
+      {
+        continentId: `competencies`,
+        polygons: [
+          [
+            [-9,37], [-9,43], [-2,43], [-4,48], [2,51], [8,54], [6,58], [11,64], [20,70],
+            [32,70], [44,68], [60,70], [80,73], [105,76], [135,71], [170,66], [162,55],
+            [142,53], [140,42], [129,35], [121,39], [122,31], [114,22], [108,16], [104,2],
+            [100,14], [96,17], [90,22], [80,10], [77,8], [72,20], [67,24], [56,26], [49,29],
+            [36,31], [27,36], [23,38], [18,40], [15,38], [12,44], [5,43], [0,38], [-5,36]
+          ],
+          [
+            [-5,50], [-5,56], [-2,58], [1,53], [1,51]
+          ],
+          [
+            [131,32], [136,34], [141,38], [145,44], [140,41], [135,36]
+          ]
+        ]
+      },
+      {
+        continentId: `certifications`,
+        polygons: [
+          [
+            [114,-22], [122,-17], [131,-12], [136,-12], [142,-11], [146,-18], [153,-26],
+            [150,-36], [142,-38], [135,-34], [128,-32], [116,-34], [113,-27]
+          ],
+          [
+            [167,-46], [174,-41], [178,-37], [173,-35], [171,-42]
+          ]
+        ]
+      },
+      {
+        continentId: `profile`,
+        polygons: [
+          [
+            [-168,65], [-162,59], [-152,60], [-136,58], [-125,49], [-124,40], [-117,32],
+            [-108,24], [-97,18], [-88,21], [-83,10], [-78,9], [-81,25], [-76,35], [-70,42],
+            [-64,45], [-55,51], [-65,60], [-78,63], [-85,68], [-105,71], [-128,70], [-156,71]
+          ],
+          [
+            [-52,60], [-42,65], [-20,76], [-32,82], [-58,78], [-55,68]
+          ]
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       2. APPLICATION STATE & DESIGN TOKENS
+       ===================================================================== */
+    const state = {
+      activeContinentId: null,
+      activeNodeId: null,
+      hoveredContinentId: null,
+      searchQuery: ``,
+      autoRotate: true,
+      parallaxEnabled: true,
+      rotLon: 20,      // starting view facing Africa & Europe
+      rotLat: -10,
+      targetRotLon: 20,
+      targetRotLat: -10,
+      camDist: 3.35,
+      targetCamDist: 3.35,
+      cursorX: 0,      // normalized -1..1
+      cursorY: 0,
+      smoothCursorX: 0,
+      smoothCursorY: 0,
+      isDragging: false,
+      dragMoved: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragStartLon: 0,
+      dragStartLat: 0,
+      useWebGL: false
+    };
+
+    const COLORS = {};
+
+    function readThemeTokens() {
+      const styles = getComputedStyle(document.documentElement);
+      const keys = [
+        `--background`, `--surface-container`, `--surface-container-high`,
+        `--on-surface`, `--on-surface-variant`, `--outline`, `--outline-variant`,
+        `--primary`, `--tertiary`, `--data-1`, `--data-2`, `--data-3`, `--data-4`,
+        `--ocean-deep`, `--ocean-shallow`, `--land-base`, `--land-lit`
+      ];
+      keys.forEach(function (k) {
+        COLORS[k] = styles.getPropertyValue(k).trim();
+      });
+    }
+
+    function getContinentById(id) {
+      return CONTINENTS.find(function (c) { return c.id === id; }) || null;
+    }
+
+    function getContinentColor(continentId) {
+      const cont = getContinentById(continentId);
+      if (!cont) return COLORS[`--primary`];
+      return COLORS[cont.colorToken] || COLORS[`--primary`];
+    }
+
+    /* =====================================================================
+       3. GEO MATH & PROCEDURAL TEXTURE / HIT-MAP ENGINE
+       ===================================================================== */
+    const HIT_W = 1024;
+    const HIT_H = 512;
+    const TEX_W = 2048;
+    const TEX_H = 1024;
+
+    const CONTINENT_ID_MAP = {
+      1: `experience`,
+      2: `education`,
+      3: `competencies`,
+      4: `certifications`,
+      5: `profile`
+    };
+
+    let hitCanvas = null;
+    let hitCtx = null;
+    let hitPixels = null;
+    let earthTexCanvas = null;
+    let earthTexCtx = null;
+    let threeTexture = null;
+
+    function lonLatToUV(lon, lat) {
+      const u = (lon + 180) / 360;
+      const v = (90 - lat) / 180;
+      return { u: u, v: v };
+    }
+
+    function drawPolygonsOnCanvas(ctx, width, height, fillResolver, strokeResolver) {
+      EARTH_LANDMASSES.forEach(function (group, idx) {
+        const contId = group.continentId;
+        ctx.beginPath();
+        group.polygons.forEach(function (poly) {
+          poly.forEach(function (pt, pIdx) {
+            const x = ((pt[0] + 180) / 360) * width;
+            const y = ((90 - pt[1]) / 180) * height;
+            if (pIdx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.closePath();
+        });
+        if (fillResolver) {
+          ctx.fillStyle = fillResolver(contId, idx);
+          ctx.fill();
+        }
+        if (strokeResolver) {
+          const stroke = strokeResolver(contId, idx);
+          if (stroke) {
+            ctx.strokeStyle = stroke.color;
+            ctx.lineWidth = stroke.width;
+            ctx.stroke();
+          }
+        }
+      });
+    }
+
+    function buildHitMap() {
+      hitCanvas = document.createElement(`canvas`);
+      hitCanvas.width = HIT_W;
+      hitCanvas.height = HIT_H;
+      hitCtx = hitCanvas.getContext(`2d`, { willReadFrequently: true });
+      if (!hitCtx) return;
+
+      hitCtx.fillStyle = `rgb(0, 0, 0)`;
+      hitCtx.fillRect(0, 0, HIT_W, HIT_H);
+
+      drawPolygonsOnCanvas(
+        hitCtx,
+        HIT_W,
+        HIT_H,
+        function (contId, idx) {
+          const code = (idx + 1) * 40;
+          return `rgb(` + code + `, 0, 0)`;
+        },
+        null
+      );
+      hitPixels = hitCtx.getImageData(0, 0, HIT_W, HIT_H).data;
+    }
+
+    function lookupContinentAtUV(u, v) {
+      if (!hitPixels) return null;
+      const x = Math.max(0, Math.min(HIT_W - 1, Math.floor(u * HIT_W)));
+      const y = Math.max(0, Math.min(HIT_H - 1, Math.floor(v * HIT_H)));
+      const red = hitPixels[(y * HIT_W + x) * 4];
+      if (red < 20) return null;
+      const idx = Math.round(red / 40);
+      return CONTINENT_ID_MAP[idx] || null;
+    }
+
+    function paintEarthTexture() {
+      if (!earthTexCanvas) {
+        earthTexCanvas = document.createElement(`canvas`);
+        earthTexCanvas.width = TEX_W;
+        earthTexCanvas.height = TEX_H;
+        earthTexCtx = earthTexCanvas.getContext(`2d`);
+      }
+      if (!earthTexCtx) return;
+      const ctx = earthTexCtx;
+
+      // Deep oceanic gradient
+      const oceanGrad = ctx.createLinearGradient(0, 0, 0, TEX_H);
+      oceanGrad.addColorStop(0, COLORS[`--ocean-shallow`]);
+      oceanGrad.addColorStop(0.5, COLORS[`--ocean-deep`]);
+      oceanGrad.addColorStop(1, COLORS[`--ocean-shallow`]);
+      ctx.fillStyle = oceanGrad;
+      ctx.fillRect(0, 0, TEX_W, TEX_H);
+
+      // Astronomical graticule (15 deg grid)
+      ctx.strokeStyle = COLORS[`--outline-variant`];
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.48;
+      for (let lon = -165; lon <= 180; lon += 15) {
+        const x = ((lon + 180) / 360) * TEX_W;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, TEX_H);
+        ctx.stroke();
+      }
+      for (let lat = -75; lat <= 75; lat += 15) {
+        const y = ((90 - lat) / 180) * TEX_H;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(TEX_W, y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Continents
+      drawPolygonsOnCanvas(
+        ctx,
+        TEX_W,
+        TEX_H,
+        function (contId) {
+          const isActive = state.activeContinentId === contId;
+          const isHovered = state.hoveredContinentId === contId;
+          if (isActive) return COLORS[`--land-lit`];
+          if (isHovered) return COLORS[`--surface-container-high`];
+          return COLORS[`--land-base`];
+        },
+        function (contId) {
+          const isActive = state.activeContinentId === contId;
+          const isHovered = state.hoveredContinentId === contId;
+          return {
+            color: getContinentColor(contId),
+            width: isActive ? 5 : (isHovered ? 3.5 : 2)
+          };
+        }
+      );
+
+      // Subtle inner glow dot for Soweto origin on Africa
+      const sowetoX = ((27.85 + 180) / 360) * TEX_W;
+      const sowetoY = ((90 - (-26.27)) / 180) * TEX_H;
+      ctx.beginPath();
+      ctx.arc(sowetoX, sowetoY, 7, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS[`--primary`];
+      ctx.fill();
+
+      if (threeTexture) {
+        threeTexture.needsUpdate = true;
+      }
+    }
+
+    function lonLatToVec3(lonDeg, latDeg, radius) {
+      const phi = (90 - latDeg) * (Math.PI / 180);
+      const theta = (lonDeg + 180) * (Math.PI / 180);
+      const x = -radius * Math.sin(phi) * Math.cos(theta);
+      const z = radius * Math.sin(phi) * Math.sin(theta);
+      const y = radius * Math.cos(phi);
+      return { x: x, y: y, z: z };
+    }
+
+    /* =====================================================================
+       4. THREE.JS 3D PLANET & STARFIELD ENGINE (+ 2D FALLBACK)
+       ===================================================================== */
+    let renderer = null;
+    let scene = null;
+    let camera = null;
+    let earthGroup = null;
+    let earthMesh = null;
+    let starLayers = [];
+    let raycaster = null;
+    let animFrameId = null;
+
+    function initThreeEngine(canvas) {
+      if (typeof THREE === `undefined`) return false;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas: canvas,
+          antialias: true,
+          alpha: true,
+          powerPreference: `high-performance`
+        });
+      } catch (err) {
+        return false;
+      }
+
+      const viewport = document.getElementById(`globe-viewport`);
+      const w = Math.max(300, viewport ? viewport.clientWidth : 640);
+      const h = Math.max(340, viewport ? viewport.clientHeight : 540);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+      camera.position.set(0, 0, state.camDist);
+
+      raycaster = new THREE.Raycaster();
+
+      // Lighting
+      const ambient = new THREE.AmbientLight(COLORS[`--on-surface`], 0.72);
+      scene.add(ambient);
+
+      const sunLight = new THREE.DirectionalLight(COLORS[`--on-surface`], 1.25);
+      sunLight.position.set(4, 2.5, 5);
+      scene.add(sunLight);
+
+      const rimLight = new THREE.DirectionalLight(COLORS[`--tertiary`], 0.55);
+      rimLight.position.set(-5, -2, -3);
+      scene.add(rimLight);
+
+      // 3-Layer Parallax Starfield
+      const starConfigs = [
+        { count: 700, spread: 34, size: 0.055, color: COLORS[`--on-surface`], factor: 0.22 },
+        { count: 420, spread: 24, size: 0.08, color: COLORS[`--tertiary`], factor: 0.48 },
+        { count: 180, spread: 16, size: 0.11, color: COLORS[`--primary`], factor: 0.85 }
+      ];
+
+      starConfigs.forEach(function (cfg) {
+        const geo = new THREE.BufferGeometry();
+        const positions = new Float32Array(cfg.count * 3);
+        for (let i = 0; i < cfg.count; i++) {
+          const r = 10 + Math.random() * cfg.spread;
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+          positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+          positions[i * 3 + 2] = r * Math.cos(phi) - 6;
+        }
+        geo.setAttribute(`position`, new THREE.BufferAttribute(positions, 3));
+        const mat = new THREE.PointsMaterial({
+          color: cfg.color,
+          size: cfg.size,
+          transparent: true,
+          opacity: 0.85
+        });
+        const pts = new THREE.Points(geo, mat);
+        pts.userData.parallaxFactor = cfg.factor;
+        scene.add(pts);
+        starLayers.push(pts);
+      });
+
+      // Earth Group
+      earthGroup = new THREE.Group();
+      scene.add(earthGroup);
+
+      threeTexture = new THREE.CanvasTexture(earthTexCanvas);
+      threeTexture.colorSpace = THREE.SRGBColorSpace;
+      threeTexture.anisotropy = 4;
+
+      const sphereGeo = new THREE.SphereGeometry(1, 72, 48);
+      const sphereMat = new THREE.MeshPhongMaterial({
+        map: threeTexture,
+        specular: new THREE.Color(COLORS[`--tertiary`]),
+        shininess: 14
+      });
+      earthMesh = new THREE.Mesh(sphereGeo, sphereMat);
+      earthGroup.add(earthMesh);
+
+      // 3D Vector Coastline Curves directly above surface for razor-sharp crispness
+      EARTH_LANDMASSES.forEach(function (group) {
+        const lineColor = getContinentColor(group.continentId);
+        const lineMat = new THREE.LineBasicMaterial({
+          color: lineColor,
+          transparent: true,
+          opacity: 0.88
+        });
+        group.polygons.forEach(function (poly) {
+          const pts = [];
+          poly.forEach(function (pt) {
+            const v = lonLatToVec3(pt[0], pt[1], 1.004);
+            pts.push(new THREE.Vector3(v.x, v.y, v.z));
+          });
+          if (pts.length > 0) {
+            pts.push(pts[0].clone());
+            const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+            const line = new THREE.Line(lineGeo, lineMat);
+            earthGroup.add(line);
+          }
+        });
+      });
+
+      // Atmospheric Fresnel Rim Shader
+      const atmosGeo = new THREE.SphereGeometry(1.08, 64, 48);
+      const atmosMat = new THREE.ShaderMaterial({
+        uniforms: {
+          glowColor: { value: new THREE.Color(COLORS[`--tertiary`]) }
+        },
+        vertexShader: [
+          `varying vec3 vNormal;`,
+          `void main() {`,
+          `  vNormal = normalize(normalMatrix * normal);`,
+          `  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);`,
+          `}`
+        ].join(`\n`),
+        fragmentShader: [
+          `uniform vec3 glowColor;`,
+          `varying vec3 vNormal;`,
+          `void main() {`,
+          `  float intensity = pow(0.62 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.2);`,
+          `  gl_FragColor = vec4(glowColor, 1.0) * clamp(intensity, 0.0, 0.55);`,
+          `}`
+        ].join(`\n`),
+        blending: THREE.AdditiveBlending,
+        side: THREE.BackSide,
+        transparent: true,
+        depthWrite: false
+      });
+      const atmosMesh = new THREE.Mesh(atmosGeo, atmosMat);
+      earthGroup.add(atmosMesh);
+
+      // Subtle Orbital Ring around Earth
+      const ringGeo = new THREE.RingGeometry(1.32, 1.325, 128);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: COLORS[`--primary`],
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.22
+      });
+      const orbitalRing = new THREE.Mesh(ringGeo, ringMat);
+      orbitalRing.rotation.x = Math.PI * 0.42;
+      orbitalRing.rotation.y = 0.24;
+      scene.add(orbitalRing);
+
+      return true;
+    }
+
+    function applyEarthRotationFromState() {
+      if (!earthGroup) return;
+      // Rotate Earth so target (lon, lat) faces camera (+Z)
+      const lonRad = (state.rotLon * Math.PI) / 180;
+      const latRad = (state.rotLat * Math.PI) / 180;
+      // In Three.js SphereGeometry: u=0.5 (lon=0) points to +X; let's align lon=0 to +Z via -PI/2 offset
+      earthGroup.rotation.order = `XYZ`;
+      earthGroup.rotation.x = latRad;
+      earthGroup.rotation.y = -lonRad - Math.PI / 2;
+    }
+
+    function projectLonLatToScreen(lonDeg, latDeg, width, height) {
+      if (state.useWebGL && earthGroup && camera) {
+        const localPt = lonLatToVec3(lonDeg, latDeg, 1.015);
+        const worldPt = new THREE.Vector3(localPt.x, localPt.y, localPt.z);
+        worldPt.applyEuler(earthGroup.rotation);
+
+        // Vector from Earth centre toward camera
+        const camDir = camera.position.clone().normalize();
+        const dot = worldPt.clone().normalize().dot(camDir);
+        if (dot < 0.08) {
+          return { visible: false, dot: dot, x: 0, y: 0 };
+        }
+
+        const projected = worldPt.clone().project(camera);
+        return {
+          visible: true,
+          dot: dot,
+          x: (projected.x * 0.5 + 0.5) * width,
+          y: (-projected.y * 0.5 + 0.5) * height
+        };
+      }
+
+      // 2D Orthographic Projection Fallback
+      const lambda = ((lonDeg - state.rotLon) * Math.PI) / 180;
+      const phi = (latDeg * Math.PI) / 180;
+      const phi0 = (state.rotLat * Math.PI) / 180;
+
+      const cosC = Math.sin(phi0) * Math.sin(phi) + Math.cos(phi0) * Math.cos(phi) * Math.cos(lambda);
+      if (cosC < 0.08) return { visible: false, dot: cosC, x: 0, y: 0 };
+
+      const R = Math.min(width, height) * (1.28 / state.camDist);
+      const px = width / 2 + R * Math.cos(phi) * Math.sin(lambda) - state.smoothCursorX * 14;
+      const py = height / 2 - R * (Math.cos(phi0) * Math.sin(phi) - Math.sin(phi0) * Math.cos(phi) * Math.cos(lambda)) - state.smoothCursorY * 14;
+      return { visible: true, dot: cosC, x: px, y: py };
+    }
+
+    /* 2D Canvas Fallback Renderer (if WebGL is unavailable) */
+    const fallbackStars = [];
+    for (let s = 0; s < 260; s++) {
+      fallbackStars.push({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.7 + Math.random() * 1.6,
+        depth: 0.3 + Math.random() * 0.9,
+        tint: s % 9 === 0 ? `primary` : (s % 5 === 0 ? `tertiary` : `ivory`)
+      });
+    }
+
+    function render2DFallback(canvas, width, height) {
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+      ctx.clearRect(0, 0, width, height);
+
+      // Stars with parallax
+      fallbackStars.forEach(function (st) {
+        const sx = ((st.x * width) - state.smoothCursorX * 28 * st.depth + width) % width;
+        const sy = ((st.y * height) - state.smoothCursorY * 22 * st.depth + height) % height;
+        ctx.beginPath();
+        ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
+        ctx.fillStyle = st.tint === `primary` ? COLORS[`--primary`] : (st.tint === `tertiary` ? COLORS[`--tertiary`] : COLORS[`--on-surface`]);
+        ctx.globalAlpha = 0.45 + st.depth * 0.45;
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      const cx = width / 2 - state.smoothCursorX * 14;
+      const cy = height / 2 - state.smoothCursorY * 14;
+      const R = Math.min(width, height) * (1.28 / state.camDist);
+
+      // Planet disc
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      const discGrad = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
+      discGrad.addColorStop(0, COLORS[`--ocean-shallow`]);
+      discGrad.addColorStop(1, COLORS[`--ocean-deep`]);
+      ctx.fillStyle = discGrad;
+      ctx.fill();
+      ctx.clip();
+
+      // Draw continents projected
+      const phi0 = (state.rotLat * Math.PI) / 180;
+      EARTH_LANDMASSES.forEach(function (group) {
+        const contId = group.continentId;
+        const isActive = state.activeContinentId === contId;
+        const isHovered = state.hoveredContinentId === contId;
+        group.polygons.forEach(function (poly) {
+          ctx.beginPath();
+          let started = false;
+          poly.forEach(function (pt) {
+            const lambda = ((pt[0] - state.rotLon) * Math.PI) / 180;
+            const phi = (pt[1] * Math.PI) / 180;
+            const cosC = Math.sin(phi0) * Math.sin(phi) + Math.cos(phi0) * Math.cos(phi) * Math.cos(lambda);
+            const clLambda = cosC < 0 ? Math.atan2(Math.sin(lambda), Math.cos(lambda)) : lambda;
+            const px = cx + R * Math.cos(phi) * Math.sin(clLambda);
+            const py = cy - R * (Math.cos(phi0) * Math.sin(phi) - Math.sin(phi0) * Math.cos(phi) * Math.cos(clLambda));
+            if (!started) {
+              ctx.moveTo(px, py);
+              started = true;
+            } else {
+              ctx.lineTo(px, py);
+            }
+          });
+          ctx.closePath();
+          ctx.fillStyle = isActive ? COLORS[`--land-lit`] : (isHovered ? COLORS[`--surface-container-high`] : COLORS[`--land-base`]);
+          ctx.fill();
+          ctx.strokeStyle = getContinentColor(contId);
+          ctx.lineWidth = isActive ? 2.2 : 1.3;
+          ctx.stroke();
+        });
+      });
+
+      ctx.restore();
+
+      // Atmospheric rim
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.strokeStyle = COLORS[`--tertiary`];
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.45;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    /* =====================================================================
+       5. HTML OVERLAY PINS & GREAT-CIRCLE ARCS
+       ===================================================================== */
+    const markerElements = new Map();
+
+    function rebuildMarkersDOM() {
+      const layer = document.getElementById(`markers-layer`);
+      if (!layer) return;
+      layer.innerHTML = ``;
+      markerElements.clear();
+
+      if (!state.activeContinentId) {
+        // Orbit Mode: 5 Continent Anchor Pins
+        CONTINENTS.forEach(function (cont) {
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = `globe-pin`;
+          btn.setAttribute(`aria-label`, `Zoom to ` + cont.geoName + `: ` + cont.cvTitle);
+          btn.onclick = function () { focusContinent(cont.id); };
+
+          const dot = document.createElement(`span`);
+          dot.className = `pin-beacon ` + cont.swatchClass;
+          dot.setAttribute(`aria-hidden`, `true`);
+
+          const label = document.createElement(`span`);
+          label.textContent = cont.cvTitle;
+
+          const sub = document.createElement(`span`);
+          sub.className = `pin-sub`;
+          sub.textContent = `· ` + cont.nodes.length;
+
+          btn.appendChild(dot);
+          btn.appendChild(label);
+          btn.appendChild(sub);
+          layer.appendChild(btn);
+
+          markerElements.set(`cont:` + cont.id, {
+            el: btn,
+            lat: cont.centerLat,
+            lon: cont.centerLon
+          });
+        });
+      } else {
+        // Zoomed Continent Mode: Individual Country/Career Nodes
+        const cont = getContinentById(state.activeContinentId);
+        if (!cont) return;
+        cont.nodes.forEach(function (node) {
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = `globe-pin` + (state.activeNodeId === node.id ? ` is-active` : ``);
+          btn.setAttribute(`aria-label`, node.title + ` (` + node.period + `)`);
+          btn.onclick = function () { selectNode(cont.id, node.id); };
+
+          const dot = document.createElement(`span`);
+          dot.className = `pin-beacon ` + cont.swatchClass;
+          dot.setAttribute(`aria-hidden`, `true`);
+
+          const label = document.createElement(`span`);
+          label.textContent = node.shortLabel;
+
+          const sub = document.createElement(`span`);
+          sub.className = `pin-sub`;
+          sub.textContent = node.period;
+
+          btn.appendChild(dot);
+          btn.appendChild(label);
+          btn.appendChild(sub);
+          layer.appendChild(btn);
+
+          markerElements.set(`node:` + node.id, {
+            el: btn,
+            lat: node.lat,
+            lon: node.lon
+          });
+        });
+      }
+    }
+
+    function updateProjectedMarkersAndArcs(width, height) {
+      const projectedList = [];
+      markerElements.forEach(function (item) {
+        const pos = projectLonLatToScreen(item.lon, item.lat, width, height);
+        if (!pos.visible) {
+          item.el.style.opacity = `0`;
+          item.el.style.pointerEvents = `none`;
+          item.el.style.transform = `translate3d(-9999px, -9999px, 0)`;
+        } else {
+          const fade = Math.min(1, Math.max(0.25, (pos.dot - 0.08) * 2.2));
+          item.el.style.opacity = fade.toFixed(2);
+          item.el.style.pointerEvents = `auto`;
+          item.el.style.transform = `translate3d(` + Math.round(pos.x) + `px, ` + Math.round(pos.y) + `px, 0) translate(-50%, -50%)`;
+          projectedList.push({ x: pos.x, y: pos.y });
+        }
+      });
+
+      const arcSvg = document.getElementById(`arc-overlay`);
+      if (!arcSvg) return;
+      if (!state.activeContinentId || projectedList.length < 2) {
+        arcSvg.innerHTML = ``;
+        return;
+      }
+
+      const contColor = getContinentColor(state.activeContinentId);
+      let pathsHtml = ``;
+      for (let i = 0; i < projectedList.length - 1; i++) {
+        const a = projectedList[i];
+        const b = projectedList[i + 1];
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2 - 24;
+        pathsHtml += `<path d="M ` + Math.round(a.x) + ` ` + Math.round(a.y) + ` Q ` + Math.round(mx) + ` ` + Math.round(my) + ` ` + Math.round(b.x) + ` ` + Math.round(b.y) + `" fill="none" stroke="` + contColor + `" stroke-width="1.5" stroke-dasharray="4 4" stroke-opacity="0.55" />`;
+      }
+      arcSvg.innerHTML = pathsHtml;
+    }
+
+    /* =====================================================================
+       6. ANIMATION LOOP & TELEMETRY HUD
+       ===================================================================== */
+    function animate() {
+      animFrameId = requestAnimationFrame(animate);
+
+      const viewport = document.getElementById(`globe-viewport`);
+      const canvas = document.getElementById(`globe-canvas`);
+      if (!viewport || !canvas) return;
+
+      const width = viewport.clientWidth;
+      const height = viewport.clientHeight;
+      if (width <= 0 || height <= 0) return;
+
+      // Auto-orbit drift only in global orbit mode when not dragging
+      if (state.autoRotate && !state.activeContinentId && !state.isDragging) {
+        state.targetRotLon = (state.targetRotLon + 0.085);
+        if (state.targetRotLon > 180) state.targetRotLon -= 360;
+      }
+
+      // Smooth damped interpolation for rotation & zoom
+      let dLon = state.targetRotLon - state.rotLon;
+      if (dLon > 180) dLon -= 360;
+      if (dLon < -180) dLon += 360;
+      state.rotLon += dLon * 0.085;
+      if (state.rotLon > 180) state.rotLon -= 360;
+      if (state.rotLon < -180) state.rotLon += 360;
+
+      state.rotLat += (state.targetRotLat - state.rotLat) * 0.085;
+      state.camDist += (state.targetCamDist - state.camDist) * 0.085;
+
+      // Smooth 3D cursor-driven parallax
+      const targetPX = state.parallaxEnabled ? state.cursorX : 0;
+      const targetPY = state.parallaxEnabled ? state.cursorY : 0;
+      state.smoothCursorX += (targetPX - state.smoothCursorX) * 0.07;
+      state.smoothCursorY += (targetPY - state.smoothCursorY) * 0.07;
+
+      if (state.useWebGL && renderer && scene && camera) {
+        if (canvas.width !== Math.floor(width * Math.min(window.devicePixelRatio || 1, 2)) ||
+            canvas.height !== Math.floor(height * Math.min(window.devicePixelRatio || 1, 2))) {
+          renderer.setSize(width, height, false);
+          camera.aspect = width / height;
+          camera.updateProjectionMatrix();
+        }
+
+        applyEarthRotationFromState();
+
+        // Camera 3D cursor parallax offset
+        camera.position.x = state.smoothCursorX * 0.24;
+        camera.position.y = state.smoothCursorY * 0.18;
+        camera.position.z = state.camDist;
+        camera.lookAt(0, 0, 0);
+
+        // Depth-layered starfield parallax
+        starLayers.forEach(function (pts) {
+          const f = pts.userData.parallaxFactor || 0.4;
+          pts.position.x = -state.smoothCursorX * f * 0.9;
+          pts.position.y = -state.smoothCursorY * f * 0.7;
+        });
+
+        renderer.render(scene, camera);
+      } else {
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+        render2DFallback(canvas, width, height);
+      }
+
+      updateProjectedMarkersAndArcs(width, height);
+      updateTelemetryHUD();
+    }
+
+    function updateTelemetryHUD() {
+      const coordEl = document.getElementById(`coord-readout`);
+      const altEl = document.getElementById(`altitude-readout`);
+      if (coordEl) {
+        const latStr = Math.abs(state.rotLat).toFixed(1) + `° ` + (state.rotLat >= 0 ? `N` : `S`);
+        const lonStr = Math.abs(state.rotLon).toFixed(1) + `° ` + (state.rotLon >= 0 ? `E` : `W`);
+        coordEl.textContent = latStr + ` · ` + lonStr;
+      }
+      if (altEl) {
+        const km = Math.round((state.camDist - 1.15) * 5600);
+        const modeLabel = state.activeNodeId ? `NODE FOCUS` : (state.activeContinentId ? `CONTINENT` : `ORBIT`);
+        altEl.textContent = `ALT ` + km.toLocaleString(`en-GB`) + ` KM · ` + modeLabel;
+      }
+    }
+
+    /* =====================================================================
+       7. POINTER, RAYCASTING & INTERACTIVE NAVIGATION
+       ===================================================================== */
+    function hitTestContinentAtClientXY(clientX, clientY) {
+      const viewport = document.getElementById(`globe-viewport`);
+      if (!viewport) return null;
+      const rect = viewport.getBoundingClientRect();
+
+      if (state.useWebGL && raycaster && camera && earthMesh) {
+        const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+        const ndcY = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
+        const hits = raycaster.intersectObject(earthMesh, false);
+        if (hits.length > 0 && hits[0].uv) {
+          // Flip V for canvas Y-down
+          return lookupContinentAtUV(hits[0].uv.x, 1 - hits[0].uv.y);
+        }
+        return null;
+      }
+
+      // 2D fallback hit test via inverse orthographic projection
+      const cx = rect.width / 2 - state.smoothCursorX * 14;
+      const cy = rect.height / 2 - state.smoothCursorY * 14;
+      const R = Math.min(rect.width, rect.height) * (1.28 / state.camDist);
+      const x = (clientX - rect.left - cx) / R;
+      const y = (cy - (clientY - rect.top)) / R;
+      const rho = Math.sqrt(x * x + y * y);
+      if (rho > 1) return null;
+      const c = Math.asin(rho);
+      const phi0 = (state.rotLat * Math.PI) / 180;
+      const lat = Math.asin(Math.cos(c) * Math.sin(phi0) + (rho === 0 ? 0 : (y * Math.sin(c) * Math.cos(phi0)) / rho));
+      const lon = (state.rotLon * Math.PI) / 180 + Math.atan2(x * Math.sin(c), rho * Math.cos(phi0) * Math.cos(c) - y * Math.sin(phi0) * Math.sin(c));
+      let lonDeg = (lon * 180) / Math.PI;
+      if (lonDeg > 180) lonDeg -= 360;
+      if (lonDeg < -180) lonDeg += 360;
+      const latDeg = (lat * 180) / Math.PI;
+      const uv = lonLatToUV(lonDeg, latDeg);
+      return lookupContinentAtUV(uv.u, uv.v);
+    }
+
+    function bindViewportEvents() {
+      const viewport = document.getElementById(`globe-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener(`pointerdown`, function (e) {
+        if (e.target && e.target.closest(`.globe-pin`)) return;
+        state.isDragging = true;
+        state.dragMoved = false;
+        state.dragStartX = e.clientX;
+        state.dragStartY = e.clientY;
+        state.dragStartLon = state.targetRotLon;
+        state.dragStartLat = state.targetRotLat;
+        viewport.setPointerCapture(e.pointerId);
+      });
+
+      viewport.addEventListener(`pointermove`, function (e) {
+        const rect = viewport.getBoundingClientRect();
+        state.cursorX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        state.cursorY = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+
+        if (state.isDragging) {
+          const dx = e.clientX - state.dragStartX;
+          const dy = e.clientY - state.dragStartY;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) state.dragMoved = true;
+          const sensitivity = state.camDist * 0.12;
+          state.targetRotLon = state.dragStartLon - dx * sensitivity;
+          state.targetRotLat = Math.max(-72, Math.min(72, state.dragStartLat + dy * sensitivity));
+          return;
+        }
+
+        const hitCont = hitTestContinentAtClientXY(e.clientX, e.clientY);
+        if (hitCont !== state.hoveredContinentId) {
+          state.hoveredContinentId = hitCont;
+          paintEarthTexture();
+          updateHoverReadout();
+        }
+        viewport.style.cursor = hitCont ? `pointer` : `grab`;
+      });
+
+      viewport.addEventListener(`pointerup`, function (e) {
+        if (!state.isDragging) return;
+        state.isDragging = false;
+        if (!state.dragMoved) {
+          const clickedCont = hitTestContinentAtClientXY(e.clientX, e.clientY);
+          if (clickedCont) {
+            focusContinent(clickedCont);
+          }
+        }
+      });
+
+      viewport.addEventListener(`pointerleave`, function () {
+        state.cursorX = 0;
+        state.cursorY = 0;
+        if (state.hoveredContinentId) {
+          state.hoveredContinentId = null;
+          paintEarthTexture();
+          updateHoverReadout();
+        }
+      });
+
+      viewport.addEventListener(`wheel`, function (e) {
+        e.preventDefault();
+        adjustZoom(e.deltaY > 0 ? 0.25 : -0.25);
+      }, { passive: false });
+
+      // Global subtle cursor parallax across the whole page
+      document.addEventListener(`mousemove`, function (e) {
+        if (state.isDragging) return;
+        state.cursorX = (e.clientX / window.innerWidth) * 2 - 1;
+        state.cursorY = -((e.clientY / window.innerHeight) * 2 - 1);
+      });
+
+      document.addEventListener(`keydown`, function (e) {
+        if (e.key === `Escape` && state.activeContinentId) {
+          returnToOrbit();
+        }
+      });
+    }
+
+    function updateHoverReadout() {
+      const el = document.getElementById(`hover-readout`);
+      if (!el) return;
+      if (state.hoveredContinentId) {
+        const cont = getContinentById(state.hoveredContinentId);
+        if (cont) {
+          el.innerHTML = `Detected Continent: <span>` + cont.geoName + ` — ` + cont.cvTitle + ` (` + cont.nodes.length + ` nodes)</span>`;
+          return;
+        }
+      }
+      if (state.activeContinentId) {
+        const cont = getContinentById(state.activeContinentId);
+        if (cont) {
+          el.innerHTML = `Exploring: <span>` + cont.geoName + ` · ` + cont.cvTitle + `</span>`;
+          return;
+        }
+      }
+      el.innerHTML = `Targeting: <span>Global Orbit — Select a continent to explore</span>`;
+    }
+
+    /* =====================================================================
+       8. INTERACTIVE UI HANDLERS (HOISTED FUNCTION DECLARATIONS)
+       ===================================================================== */
+    function focusContinent(continentId) {
+      const cont = getContinentById(continentId);
+      if (!cont) return;
+      state.activeContinentId = cont.id;
+      state.activeNodeId = cont.nodes[0] ? cont.nodes[0].id : null;
+      state.searchQuery = ``;
+      const searchEl = document.getElementById(`cv-search`);
+      if (searchEl) searchEl.value = ``;
+      const clearBtn = document.getElementById(`clear-search-btn`);
+      if (clearBtn) clearBtn.hidden = true;
+
+      const firstNode = cont.nodes[0];
+      state.targetRotLon = firstNode ? (cont.centerLon * 0.55 + firstNode.lon * 0.45) : cont.centerLon;
+      state.targetRotLat = firstNode ? (cont.centerLat * 0.55 + firstNode.lat * 0.45) : cont.centerLat;
+      state.targetCamDist = cont.zoomDist;
+
+      updateNavPills();
+      paintEarthTexture();
+      rebuildMarkersDOM();
+      renderDossierPanel();
+      updateHoverReadout();
+    }
+
+    function selectNode(continentId, nodeId) {
+      const cont = getContinentById(continentId);
+      if (!cont) return;
+      const node = cont.nodes.find(function (n) { return n.id === nodeId; });
+      if (!node) return;
+
+      state.activeContinentId = cont.id;
+      state.activeNodeId = node.id;
+      state.targetRotLon = node.lon;
+      state.targetRotLat = node.lat;
+      state.targetCamDist = Math.max(1.85, cont.zoomDist - 0.35);
+
+      updateNavPills();
+      paintEarthTexture();
+      rebuildMarkersDOM();
+      renderDossierPanel();
+      updateHoverReadout();
+    }
+
+    function returnToOrbit() {
+      state.activeContinentId = null;
+      state.activeNodeId = null;
+      state.targetCamDist = 3.35;
+      state.targetRotLat = -10;
+      updateNavPills();
+      paintEarthTexture();
+      rebuildMarkersDOM();
+      renderDossierPanel();
+      updateHoverReadout();
+    }
+
+    function stepNode(delta) {
+      if (!state.activeContinentId) return;
+      const cont = getContinentById(state.activeContinentId);
+      if (!cont) return;
+      const idx = cont.nodes.findIndex(function (n) { return n.id === state.activeNodeId; });
+      const nextIdx = (idx + delta + cont.nodes.length) % cont.nodes.length;
+      selectNode(cont.id, cont.nodes[nextIdx].id);
+    }
+
+    function toggleAutoRotate() {
+      state.autoRotate = !state.autoRotate;
+      const btn = document.getElementById(`btn-autorotate`);
+      if (btn) btn.setAttribute(`aria-pressed`, String(state.autoRotate));
+    }
+
+    function toggleParallax() {
+      state.parallaxEnabled = !state.parallaxEnabled;
+      const btn = document.getElementById(`btn-parallax`);
+      if (btn) btn.setAttribute(`aria-pressed`, String(state.parallaxEnabled));
+    }
+
+    function adjustZoom(delta) {
+      state.targetCamDist = Math.max(1.75, Math.min(4.8, state.targetCamDist + delta));
+    }
+
+    function handleSearch(query) {
+      state.searchQuery = (query || ``).trim();
+      const clearBtn = document.getElementById(`clear-search-btn`);
+      if (clearBtn) clearBtn.hidden = state.searchQuery.length === 0;
+      renderDossierPanel();
+    }
+
+    function clearSearch() {
+      state.searchQuery = ``;
+      const searchEl = document.getElementById(`cv-search`);
+      if (searchEl) searchEl.value = ``;
+      const clearBtn = document.getElementById(`clear-search-btn`);
+      if (clearBtn) clearBtn.hidden = true;
+      renderDossierPanel();
+    }
+
+    function copyField(text, label) {
+      const toast = document.getElementById(`copy-toast`);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (toast) toast.textContent = label + ` copied to clipboard: ` + text;
+        }).catch(function () {
+          if (toast) toast.textContent = label + `: ` + text;
+        });
+      } else {
+        if (toast) toast.textContent = label + `: ` + text;
+      }
+    }
+
+    function updateNavPills() {
+      const pills = document.querySelectorAll(`.nav-pill`);
+      pills.forEach(function (pill) {
+        const key = pill.getAttribute(`data-continent`);
+        const pressed = (!state.activeContinentId && key === `orbit`) || (state.activeContinentId === key);
+        pill.setAttribute(`aria-pressed`, String(pressed));
+      });
+    }
+
+    /* =====================================================================
+       9. DOSSIER PANEL RENDERER
+       ===================================================================== */
+    function renderDossierPanel() {
+      const container = document.getElementById(`dossier-content`);
+      if (!container) return;
+
+      // 1. Search Results Mode
+      if (state.searchQuery.length > 0) {
+        const q = state.searchQuery.toLowerCase();
+        const matches = [];
+        CONTINENTS.forEach(function (cont) {
+          cont.nodes.forEach(function (node) {
+            const hay = [
+              cont.cvTitle, cont.geoName, node.title, node.organisation,
+              node.period, node.sector, node.bullets.join(` `), node.tags.join(` `)
+            ].join(` `).toLowerCase();
+            if (hay.indexOf(q) !== -1) {
+              matches.push({ cont: cont, node: node });
+            }
+          });
+        });
+
+        if (matches.length === 0) {
+          container.innerHTML = [
+            `<div class="search-empty">`,
+            `  <h2 class="subhead">No matching records</h2>`,
+            `  <p class="prose-lead">No CV nodes matched “` + escapeHtml(state.searchQuery) + `”. Try searching for <strong>IntelliBPO</strong>, <strong>Vodafone</strong>, <strong>NQF</strong>, <strong>Telematics</strong>, or <strong>ALX</strong>.</p>`,
+            `  <div><button type="button" class="btn-secondary" onclick="clearSearch()">Clear search filter</button></div>`,
+            `</div>`
+          ].join(``);
+          return;
+        }
+
+        let listHtml = `<div class="search-results">`;
+        listHtml += `<p class="coord-badge">` + matches.length + ` matching node` + (matches.length === 1 ? `` : `s`) + `</p>`;
+        matches.forEach(function (m) {
+          listHtml += [
+            `<button type="button" class="atlas-card" onclick="selectNode('` + m.cont.id + `', '` + m.node.id + `')">`,
+            `  <span class="atlas-swatch ` + m.cont.swatchClass + `" aria-hidden="true"></span>`,
+            `  <span>`,
+            `    <span class="atlas-meta">` + escapeHtml(m.cont.geoName) + ` · ` + escapeHtml(m.cont.cvTitle) + `</span><br>`,
+            `    <span class="atlas-title">` + escapeHtml(m.node.title) + `</span><br>`,
+            `    <span class="atlas-meta">` + escapeHtml(m.node.organisation) + ` · ` + escapeHtml(m.node.period) + `</span>`,
+            `  </span>`,
+            `  <span class="atlas-cta">Fly To →</span>`,
+            `</button>`
+          ].join(``);
+        });
+        listHtml += `</div>`;
+        container.innerHTML = listHtml;
+        return;
+      }
+
+      // 2. Orbital Overview Mode
+      if (!state.activeContinentId) {
+        let atlasHtml = ``;
+        CONTINENTS.forEach(function (cont) {
+          atlasHtml += [
+            `<button type="button" class="atlas-card" onclick="focusContinent('` + cont.id + `')">`,
+            `  <span class="atlas-swatch ` + cont.swatchClass + `" aria-hidden="true"></span>`,
+            `  <span>`,
+            `    <span class="atlas-meta">` + escapeHtml(cont.geoName) + ` · ` + cont.nodes.length + ` nodes</span><br>`,
+            `    <span class="atlas-title">` + escapeHtml(cont.cvTitle) + `</span>`,
+            `  </span>`,
+            `  <span class="atlas-cta">Explore →</span>`,
+            `</button>`
+          ].join(``);
+        });
+
+        container.innerHTML = [
+          `<div style="display:flex;flex-direction:column;gap:var(--space-md);">`,
+          `  <div>`,
+          `    <h2 class="section-heading">Orbital Career Overview</h2>`,
+          `    <p class="prose-lead" style="margin-top:var(--space-xs);">`,
+          `      Customer service, sales, and administration professional experienced in international call-centre campaigns, retail consultations, financial-product sales, vehicle-tracking installation, order tracking, and BPO team leadership.`,
+          `    </p>`,
+          `  </div>`,
+          `  <div class="kpi-grid">`,
+          `    <div class="kpi-card">`,
+          `      <span class="kpi-label">Career Horizon</span>`,
+          `      <span class="kpi-value">2013–2025</span>`,
+          `      <span class="kpi-note">10+ yrs active span</span>`,
+          `    </div>`,
+          `    <div class="kpi-card">`,
+          `      <span class="kpi-label">Roles &amp; Contracts</span>`,
+          `      <span class="kpi-value">6 Roles</span>`,
+          `      <span class="kpi-note">BPO · Retail · Mining · Sales</span>`,
+          `    </div>`,
+          `    <div class="kpi-card">`,
+          `      <span class="kpi-label">Core Competencies</span>`,
+          `      <span class="kpi-value">22 Skills</span>`,
+          `      <span class="kpi-note">4 operational pillars</span>`,
+          `    </div>`,
+          `    <div class="kpi-card">`,
+          `      <span class="kpi-label">Certifications</span>`,
+          `      <span class="kpi-value">3 Verified</span>`,
+          `      <span class="kpi-note">AI · Service · Retail</span>`,
+          `    </div>`,
+          `  </div>`,
+          `  <div>`,
+          `    <h3 class="subhead" style="margin-bottom:var(--space-sm);">Planetary Continents</h3>`,
+          `    <div class="atlas-list">` + atlasHtml + `</div>`,
+          `  </div>`,
+          `</div>`
+        ].join(``);
+        return;
+      }
+
+      // 3. Continent & Node Explorer Mode
+      const cont = getContinentById(state.activeContinentId);
+      if (!cont) return;
+      const activeNode = cont.nodes.find(function (n) { return n.id === state.activeNodeId; }) || cont.nodes[0];
+
+      let stripHtml = `<div class="node-strip" role="tablist" aria-label="Continent information nodes">`;
+      cont.nodes.forEach(function (n) {
+        const selected = activeNode && n.id === activeNode.id;
+        stripHtml += `<button type="button" role="tab" class="node-chip" aria-selected="` + String(selected) + `" onclick="selectNode('` + cont.id + `', '` + n.id + `')">` + escapeHtml(n.shortLabel) + `</button>`;
+      });
+      stripHtml += `</div>`;
+
+      let bulletsHtml = `<ul class="detail-bullets">`;
+      activeNode.bullets.forEach(function (b) {
+        bulletsHtml += `<li>` + escapeHtml(b) + `</li>`;
+      });
+      bulletsHtml += `</ul>`;
+
+      let tagsHtml = `<div class="tag-row">`;
+      activeNode.tags.forEach(function (t) {
+        tagsHtml += `<span class="skill-tag">` + escapeHtml(t) + `</span>`;
+      });
+      tagsHtml += `</div>`;
+
+      let contactHtml = ``;
+      if (activeNode.isContactNode) {
+        contactHtml = [
+          `<div class="contact-actions">`,
+          `  <button type="button" class="btn-primary" onclick="copyField('067 710 2059', 'Phone number')">Copy Phone</button>`,
+          `  <button type="button" class="btn-secondary" onclick="copyField('lsnowknife@gmail.com', 'Email address')">Copy Email</button>`,
+          `  <button type="button" class="btn-secondary" onclick="copyField('www.linkedin.com/in/mpote-ngwenya', 'LinkedIn handle')">Copy LinkedIn</button>`,
+          `</div>`,
+          `<div class="inline-toast" id="copy-toast" aria-live="polite"></div>`
+        ].join(``);
+      }
+
+      container.innerHTML = [
+        `<div style="display:flex;flex-direction:column;gap:var(--space-md);">`,
+        `  <div class="dossier-breadcrumb">`,
+        `    <button type="button" class="btn-secondary" onclick="returnToOrbit()">← Return to Orbit</button>`,
+        `    <span class="coord-badge">` + escapeHtml(cont.geoName) + ` · ` + escapeHtml(cont.cvTitle) + `</span>`,
+        `  </div>`,
+        `  <div>`,
+        `    <h2 class="section-heading">` + escapeHtml(cont.cvTitle) + `</h2>`,
+        `    <p class="prose-lead" style="margin-top:var(--space-xs);">` + escapeHtml(cont.overview) + `</p>`,
+        `  </div>`,
+        stripHtml,
+        `  <article class="node-detail-card">`,
+        `    <div class="node-meta-row">`,
+        `      <span class="coord-badge">` + escapeHtml(activeNode.regionLabel) + `</span>`,
+        `      <span class="tenure-badge">` + escapeHtml(activeNode.period) + `</span>`,
+        `    </div>`,
+        `    <div>`,
+        `      <p class="node-org">` + escapeHtml(activeNode.organisation) + ` · ` + escapeHtml(activeNode.sector) + `</p>`,
+        `      <h3 class="section-heading" style="margin-top:var(--space-xs);">` + escapeHtml(activeNode.title) + `</h3>`,
+        `    </div>`,
+        bulletsHtml,
+        contactHtml,
+        tagsHtml,
+        `    <div class="tour-footer">`,
+        `      <button type="button" class="btn-secondary" onclick="stepNode(-1)">← Previous Node</button>`,
+        `      <button type="button" class="btn-primary" onclick="stepNode(1)">Next Node →</button>`,
+        `    </div>`,
+        `  </article>`,
+        `</div>`
+      ].join(``);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    /* =====================================================================
+       10. BOOTSTRAP
+       ===================================================================== */
+    function initUniverse() {
+      readThemeTokens();
+      buildHitMap();
+      paintEarthTexture();
+
+      const canvas = document.getElementById(`globe-canvas`);
+      if (canvas) {
+        state.useWebGL = initThreeEngine(canvas);
+      }
+
+      bindViewportEvents();
+      rebuildMarkersDOM();
+      renderDossierPanel();
+      updateHoverReadout();
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animate();
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initUniverse);
+    } else {
+      initUniverse();
+    }
+  </script>
+</body>
+</html>
